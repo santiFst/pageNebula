@@ -90,21 +90,32 @@ function actualizarInterfazCarrito() {
     return;
   }
 
-  cartItemsContainer.innerHTML = items.map(item => `
-    <div class="cart-item">
-      <img src="${item.imagen}" alt="${item.nombre}">
-      <div class="cart-item-info">
-        <h4 class="cart-item-title">${item.nombre}</h4>
-        <span class="cart-item-price">${formatearMoneda(item.precio * item.cantidad)}</span>
-        <div class="cart-item-controls">
-          <button class="qty-btn" data-action="restar" data-id="${item.id}">-</button>
-          <span>${item.cantidad}</span>
-          <button class="qty-btn" data-action="sumar" data-id="${item.id}">+</button>
-          <button class="remove-btn" data-action="eliminar" data-id="${item.id}">Eliminar</button>
+  cartItemsContainer.innerHTML = items.map(item => {
+    const limiteStock = item.maxStock ?? 99;
+    const alcanzoMaximo = item.cantidad >= limiteStock;
+
+    return `
+      <div class="cart-item">
+        <img src="${item.imagen}" alt="${item.nombre}">
+        <div class="cart-item-info">
+          <h4 class="cart-item-title">${item.nombre}</h4>
+          <span class="cart-item-price">${formatearMoneda(item.precio * item.cantidad)}</span>
+          <div class="cart-item-controls">
+            <button class="qty-btn" data-action="restar" data-id="${item.id}">-</button>
+            <span>${item.cantidad}</span>
+            <button 
+              class="qty-btn" 
+              data-action="sumar" 
+              data-id="${item.id}"
+              ${alcanzoMaximo ? 'disabled style="opacity: 0.4; cursor: not-allowed;"' : ''}
+            >+</button>
+            <button class="remove-btn" data-action="eliminar" data-id="${item.id}">Eliminar</button>
+          </div>
+          ${alcanzoMaximo ? `<small style="color: var(--text-secondary); font-size: 0.72rem;">Máx. disponible (${limiteStock})</small>` : ''}
         </div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 /**
@@ -116,29 +127,63 @@ function renderizarCatalogo(listaProductos) {
     return;
   }
 
-  catalogoGrid.innerHTML = listaProductos.map(producto => `
-    <article class="product-card">
-      <div class="product-badge">${producto.estado}</div>
-      <div class="product-image">
-        <img src="${producto.imagen}" alt="${producto.nombre}" loading="lazy">
-      </div>
-      <div class="product-info">
-        <span class="product-brand">${producto.marca}</span>
-        <h3 class="product-title">${producto.nombre}</h3>
-        <p class="product-specs">${producto.especificaciones}</p>
-        <div class="product-bottom">
-          <span class="product-price">${formatearMoneda(producto.precio)}</span>
-          <button 
-            class="btn-add" 
-            data-id="${producto.id}"
-            ${!producto.disponible ? 'disabled' : ''}
-          >
-            ${producto.disponible ? 'Agregar' : 'Agotado'}
-          </button>
+  catalogoGrid.innerHTML = listaProductos.map(producto => {
+    const tieneSabores = Array.isArray(producto.sabores) && producto.sabores.length > 0;
+    
+    // Calculamos si hay al menos 1 unidad disponible en total
+    const stockTotal = tieneSabores
+      ? producto.sabores.reduce((acc, s) => acc + s.stock, 0)
+      : (producto.stock ?? 0);
+
+    const hayStock = stockTotal > 0;
+
+    // Generamos el selector de sabores si aplica
+    const selectorSaboresHTML = tieneSabores ? `
+      <select class="flavor-select" data-id="${producto.id}" ${!hayStock ? 'disabled' : ''}>
+        ${producto.sabores.map(s => `
+          <option value="${s.nombre}" data-stock="${s.stock}" ${s.stock === 0 ? 'disabled' : ''}>
+            ${s.nombre} ${s.stock === 0 ? '(Agotado)' : `(${s.stock} disp.)`}
+          </option>
+        `).join('')}
+      </select>
+    ` : '';
+
+    return `
+      <div class="product-item-wrapper">
+        <!-- Cantidad preliminar encima de la tarjeta -->
+        <div class="product-top-stock ${hayStock ? '' : 'out'}">
+          <span>Stock preliminar:</span>
+          <strong>${hayStock ? `${stockTotal} ${stockTotal === 1 ? 'unidad' : 'unidades'}` : 'Agotado (0)'}</strong>
         </div>
+
+        <article class="product-card">
+          <div class="product-badge ${hayStock ? '' : 'out'}">
+            ${hayStock ? 'Disponible' : 'Agotado'}
+          </div>
+
+          <div class="product-image">
+            <img src="${producto.imagen}" alt="${producto.nombre}" loading="lazy">
+          </div>
+          <div class="product-info">
+            <span class="product-brand">${producto.marca}</span>
+            <h3 class="product-title">${producto.nombre}</h3>
+            <p class="product-specs">${producto.especificaciones}</p>
+            ${selectorSaboresHTML}
+            <div class="product-bottom">
+              <span class="product-price">${formatearMoneda(producto.precio)}</span>
+              <button 
+                class="btn-add" 
+                data-id="${producto.id}"
+                ${!hayStock ? 'disabled' : ''}
+              >
+                ${hayStock ? 'Agregar' : 'Sin stock'}
+              </button>
+            </div>
+          </div>
+        </article>
       </div>
-    </article>
-  `).join('');
+    `;
+  }).join('');
 }
 
 /**
@@ -163,7 +208,6 @@ function inicializarFiltros() {
     });
   });
 }
-
 /**
  * Configura todos los listeners de interacción
  */
@@ -184,15 +228,16 @@ function inicializarEventos() {
 
   // 3. Envío del formulario hacia WhatsApp
   checkoutForm.addEventListener('submit', (e) => {
-    e.preventDefault(); // Evita que la página se recargue
+    e.preventDefault();
 
     const items = obtenerCarrito();
     const { totalPrecio } = obtenerResumenCarrito();
 
     const datosCliente = {
       nombre: document.getElementById('cliente-nombre').value.trim(),
+      identificacion: document.getElementById('cliente-identificacion').value.trim(),
       departamento: document.getElementById('cliente-departamento').value,
-      ciudad: document.getElementById('cliente-ciudad').value.trim(),
+      ciudad: document.getElementById('cliente-ciudad').value,
       direccion: document.getElementById('cliente-direccion').value.trim(),
       metodoPago: document.getElementById('cliente-pago').value,
       notas: document.getElementById('cliente-notas').value.trim()
@@ -206,17 +251,33 @@ function inicializarEventos() {
     const btnAgregar = e.target.closest('.btn-add');
     if (!btnAgregar) return;
 
+    const card = btnAgregar.closest('.product-card');
     const idProducto = btnAgregar.dataset.id;
-    const productoEncontrado = productos.find(p => p.id === idProducto);
-    
-    if (productoEncontrado) {
-      agregarAlCarrito(productoEncontrado);
-      actualizarInterfazCarrito();
-      toggleCarrito(true);
+    const productoBase = productos.find(p => p.id === idProducto);
+    if (!productoBase) return;
+
+    const selectSabor = card.querySelector('.flavor-select');
+    let itemParaCarrito = { ...productoBase };
+
+    if (selectSabor) {
+      const saborElegido = selectSabor.value;
+      const infoSabor = productoBase.sabores.find(s => s.nombre === saborElegido);
+      if (!infoSabor || infoSabor.stock <= 0) return;
+
+      // ID compuesto para diferenciar sabores del mismo dispositivo en el carrito
+      itemParaCarrito.id = `${productoBase.id}::${saborElegido}`;
+      itemParaCarrito.nombre = `${productoBase.nombre} (${saborElegido})`;
+      itemParaCarrito.maxStock = infoSabor.stock;
+    } else {
+      itemParaCarrito.maxStock = productoBase.stock ?? 99;
     }
+
+    agregarAlCarrito(itemParaCarrito);
+    actualizarInterfazCarrito();
+    toggleCarrito(true);
   });
 
-  // 5. Controles dentro del carrito (+, -, Eliminar)
+  // 5. Controles dentro del carrito (+, -, Eliminar) — ¡SOLO UNA VEZ!
   cartItemsContainer.addEventListener('click', (e) => {
     const action = e.target.dataset.action;
     const id = e.target.dataset.id;
@@ -236,20 +297,6 @@ function inicializarEventos() {
       const botonFiltro = document.querySelector(`.filter-btn[data-categoria="${cat}"]`);
       if (botonFiltro) botonFiltro.click();
     });
-  });
-
-
-  // Controles dentro del carrito (+, -, Eliminar)
-  cartItemsContainer.addEventListener('click', (e) => {
-    const action = e.target.dataset.action;
-    const id = e.target.dataset.id;
-    if (!action || !id) return;
-
-    if (action === 'sumar') cambiarCantidad(id, 1);
-    if (action === 'restar') cambiarCantidad(id, -1);
-    if (action === 'eliminar') eliminarDelCarrito(id);
-
-    actualizarInterfazCarrito();
   });
 }
 
@@ -350,18 +397,22 @@ function inicializarBuscador() {
     }
 
     searchDropdown.innerHTML = coincidencias
-      .map(
-        prod => `
-        <div class="search-result-item" data-id="${prod.id}">
-          <img src="${prod.imagen}" alt="${prod.nombre}">
-          <div class="search-result-info">
-            <div class="search-result-title">${prod.nombre}</div>
-            <div class="search-result-meta">${prod.marca} • ${prod.estado}</div>
+      .map(prod => {
+        const stockItem = Array.isArray(prod.sabores)
+          ? prod.sabores.reduce((acc, s) => acc + Number(s.stock), 0)
+          : Number(prod.stock ?? 0);
+
+        return `
+          <div class="search-result-item" data-id="${prod.id}">
+            <img src="${prod.imagen}" alt="${prod.nombre}">
+            <div class="search-result-info">
+              <div class="search-result-title">${prod.nombre}</div>
+              <div class="search-result-meta">${prod.marca} • ${stockItem > 0 ? `${stockItem} disp.` : 'Agotado'}</div>
+            </div>
+            <div class="search-result-price">${formatearMoneda(prod.precio)}</div>
           </div>
-          <div class="search-result-price">${formatearMoneda(prod.precio)}</div>
-        </div>
-      `
-      )
+        `;
+      })
       .join('');
   });
 

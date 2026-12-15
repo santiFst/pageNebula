@@ -1,6 +1,10 @@
 /* =========================================
    1. RESET Y ESTILOS BASE
    ========================================= */
+html {
+  scroll-behavior: smooth;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -25,7 +29,7 @@ body {
 }
 
 /* =========================================
-   2. BARRA DE NAVEGACIÓN (NAVBAR)
+   2. BARRA DE NAVEGACIÓN (NAVBAR) Y LOGO
    ========================================= */
 .navbar {
   background-color: var(--bg-card);
@@ -36,13 +40,16 @@ body {
 }
 
 .navbar-content {
-  height: 70px;
+  height: 72px;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .logo {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   font-size: 1.5rem;
   font-weight: 800;
   letter-spacing: -0.5px;
@@ -52,6 +59,12 @@ body {
 
 .logo span {
   color: var(--brand-primary);
+}
+
+.logo-img {
+  height: 70px;
+  width: 70px;
+  object-fit: cover;
 }
 
 .cart-trigger {
@@ -81,12 +94,21 @@ body {
 }
 
 /* =========================================
-   3. HERO BANNER
+   3. HERO BANNER (Con GIF de fondo y capa oscura)
    ========================================= */
 .hero-banner {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  /* Capa 1: Degradado morado/negro semitransparente (0.78 y 0.85) para mantener la legibilidad */
+  /* Capa 2: Ruta a tu GIF (fíjate en el ../ porque styles.css está dentro de la carpeta css/) */
+  background: 
+    linear-gradient(135deg, rgba(7, 7, 9, 0.85) 0%, rgba(56, 20, 92, 0.78) 100%),
+    url('../assets/img/banner.gif');
+  
+  background-size: cover;       /* Hace que el GIF cubra todo el ancho sin deformarse */
+  background-position: center;  /* Centra la animación tanto vertical como horizontalmente */
+  background-repeat: no-repeat;
+  
   color: #ffffff;
-  padding: 3rem 0;
+  padding: 3.5rem 0;
   text-align: center;
   margin-bottom: 2rem;
 }
@@ -95,11 +117,14 @@ body {
   font-size: 2rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Sombra sutil para que las letras resalten más */
 }
 
 .hero-banner p {
-  color: #cbd5e1;
+  color: var(--brand-accent);
   font-size: 1rem;
+  font-weight: 500;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
 
 /* =========================================
@@ -165,11 +190,11 @@ body {
   position: absolute;
   top: 12px;
   left: 12px;
-  background-color: #e0f2fe;
-  color: #0369a1;
+  background-color: var(--brand-primary);
+  color: var(--brand-accent);
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.25rem 0.6rem;
+  padding: 0.25rem 0.65rem;
   border-radius: 6px;
 }
 
@@ -251,13 +276,74 @@ body {
   cursor: not-allowed;
 }
 
+.flavor-select {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  background-color: var(--bg-main);
+  cursor: pointer;
+}
+
+.flavor-select:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+}
+
+.product-item-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-top-stock {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #ede9f6;
+  color: var(--brand-primary);
+  border: 1px solid var(--border-color);
+  border-bottom: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.78rem;
+}
+
+.product-top-stock {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--brand-primary); /* #38145c */
+  color: var(--brand-accent);             /* #a3cef1 */
+  border: 1px solid var(--brand-primary);
+  border-bottom: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.78rem;
+}
+
+/* Ajusta las esquinas superiores de la tarjeta para que encajen con la barra de arriba */
+.product-item-wrapper .product-card {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  flex-grow: 1;
+}
+
+.product-badge.out {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
 /* =========================================
    6. CARRITO LATERAL (DRAWER) Y OVERLAY
    ========================================= */
 .overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.5);
+  background-color: rgba(7, 7, 9, 0.6);
   z-index: 200;
   transition: opacity 0.3s ease;
 }
@@ -273,7 +359,7 @@ body {
   z-index: 300;
   display: flex;
   flex-direction: column;
-  box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15);
+  box-shadow: -5px 0 25px rgba(56, 20, 92, 0.2);
   transform: translateX(100%);
   transition: transform 0.3s ease;
 }
@@ -327,6 +413,11 @@ body {
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--brand-primary-hover);
 }
 
 .full-width {
@@ -501,7 +592,7 @@ body {
 
 .search-input-box:focus-within {
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(56, 20, 92, 0.14);
 }
 
 .search-icon {
@@ -608,10 +699,10 @@ body {
    10. PIE DE PÁGINA (FOOTER)
    ========================================= */
 .footer {
-  background-color: #0f172a;
+  background-color: #160926;
   color: #cbd5e1;
   margin-top: 3rem;
-  border-top: 1px solid #1e293b;
+  border-top: 2px solid var(--brand-primary);
 }
 
 .footer-grid {
@@ -623,14 +714,14 @@ body {
 
 .footer-logo {
   color: #ffffff;
-  display: inline-block;
+  display: inline-flex;
   margin-bottom: 0.85rem;
 }
 
 .footer-desc {
   font-size: 0.9rem;
   line-height: 1.6;
-  color: #94a3b8;
+  color: #a39bb3;
 }
 
 .footer-col h4 {
@@ -650,25 +741,25 @@ body {
 }
 
 .footer-links a {
-  color: #94a3b8;
+  color: #a39bb3;
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .footer-links a:hover {
-  color: #ffffff;
+  color: var(--brand-accent);
 }
 
 .footer-info-list li {
-  color: #94a3b8;
+  color: #a39bb3;
   line-height: 1.4;
 }
 
 .footer-bottom {
-  background-color: #090d16;
+  background-color: var(--brand-dark);
   padding: 1.25rem 0;
   font-size: 0.82rem;
-  color: #64748b;
+  color: #8b7fa3;
 }
 
 .footer-bottom-content {

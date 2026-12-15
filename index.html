@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nebula Vape Store | Dispositivos de Vaporización</title>
+
+  <link rel="icon" type="image/jpeg" href="assets/img/icon.png">
   
   <!-- Importamos tus variables primero y luego los estilos generales -->
   <link rel="stylesheet" href="css/variables.css">
@@ -14,7 +16,7 @@
   <!-- 1. BARRA DE NAVEGACIÓN SUPERIOR -->
   <header class="navbar">
     <div class="container navbar-content">
-      <a href="#" class="logo"><span>.</span></a>
+      <a href="#" class="logo"><img src="assets/img/icon.png" alt="Nebula Vape Store" class="logo-img"></a>
       
       <!-- Botón para abrir el carrito lateral -->
       <button id="btn-abrir-carrito" class="cart-trigger" aria-label="Abrir carrito">
@@ -27,8 +29,8 @@
   <!-- 2. BANNER DE PROPUESTA DE VALOR (Confianza para envíos en Colombia) -->
   <section class="hero-banner">
     <div class="container">
-      <h1>Tecnología verificada a tu alcance</h1>
-      <p>Envíos asegurados a toda Colombia • Compra directa y asesoría por WhatsApp</p>
+      <h1>Dispositivos de Vaporización de Alta Calidad</h1>
+      <p>Descubre nuestra selección de dispositivos de vaporización premium, diseñados para ofrecer la mejor experiencia de uso.</p>
     </div>
   </section>
 
@@ -42,7 +44,7 @@
         <input 
           type="text" 
           id="input-busqueda" 
-          placeholder="Buscar dispositivo, marca o especificación (ej. iPhone, M2, 128GB)..."
+          placeholder="Buscar dispositivo, marca o especificación (ej. MIJO VAPE, Vuse, 15mil puffs)..."
           autocomplete="off"
         >
         <button type="button" id="btn-limpiar-busqueda" class="clear-search hidden" aria-label="Limpiar búsqueda">&times;</button>
@@ -55,8 +57,8 @@
     <!-- Barra de filtros por categoría -->
     <div id="filtros-categorias" class="filter-bar">
       <button class="filter-btn active" data-categoria="todos">Todos</button>
-      <button class="filter-btn" data-categoria="celulares">Celulares</button>
-      <button class="filter-btn" data-categoria="computadores">Computadores</button>
+      <button class="filter-btn" data-categoria="pods">Pods y Equipos</button>
+      <button class="filter-btn" data-categoria="liquidos">Líquidos</button>
       <button class="filter-btn" data-categoria="accesorios">Accesorios</button>
     </div>
 
@@ -90,6 +92,17 @@
       <div class="form-group">
         <label for="cliente-nombre">Nombre completo *</label>
         <input type="text" id="cliente-nombre" required placeholder="Ej. Camilo Andrés Rodríguez">
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-identificacion">Número de identificación (CC / CE / NIT) *</label>
+        <input 
+          type="text" 
+          id="cliente-identificacion" 
+          inputmode="numeric"
+          required 
+          placeholder="Ej. 1121945678"
+        >
       </div>
 
       <div class="form-group">
@@ -154,9 +167,9 @@
       
       <!-- Columna 1: Marca y Propuesta -->
       <div class="footer-col">
-        <a href="#" class="logo footer-logo">NEBULA<span>.</span></a>
+        <a href="#" class="logo footer-logo">Nebula Vape Store<span>.</span></a>
         <p class="footer-desc">
-          Dispositivos electrónicos verificados, accesorios originales y asesoría personalizada con envíos asegurados a todo el país.
+          Dispositivos de vapeo verificados, accesorios originales y asesoría personalizada con envíos asegurados a todo el país.
         </p>
       </div>
 
@@ -164,8 +177,8 @@
       <div class="footer-col">
         <h4>Catálogo</h4>
         <ul class="footer-links">
-          <li><a href="#catalogo-grid" data-footer-cat="celulares">Celulares</a></li>
-          <li><a href="#catalogo-grid" data-footer-cat="computadores">Computadores</a></li>
+          <li><a href="#catalogo-grid" data-footer-cat="pods">Pods y Equipos</a></li>
+          <li><a href="#catalogo-grid" data-footer-cat="liquidos">Líquidos</a></li>
           <li><a href="#catalogo-grid" data-footer-cat="accesorios">Accesorios</a></li>
           <li><a href="#catalogo-grid" data-footer-cat="todos">Ver todo el inventario</a></li>
         </ul>
@@ -186,7 +199,7 @@
     <div class="footer-bottom">
       <div class="container footer-bottom-content">
         <p>&copy; 2026 NEBULA. Todos los derechos reservados.</p>
-        <p>Hecho en Colombia 🇨🇴</p>
+        <p>Hecho en Colombia</p>
       </div>
     </div>
   </footer>

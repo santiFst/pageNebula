@@ -20,15 +20,16 @@ export function enviarPedidoWhatsApp(items, total, datosCliente) {
 
   // 2. Armamos el cuerpo completo del mensaje
   const mensaje = [
-    `Hola *NEBULA* 👋, quiero realizar el siguiente pedido:`,
+    `Hola * NEBULA *, quiero realizar el siguiente pedido:`,
     ``,
-    `*🛒 RESUMEN DEL PEDIDO:*`,
+    `* RESUMEN DEL PEDIDO: *`,
     listaProductos,
     ``,
-    `*💰 Total estimado:* ${formatearMoneda(total)}`,
+    `* Total estimado: * ${formatearMoneda(total)}`,
     ``,
-    `*🚚 DATOS DE ENVÍO NACIONAL:*`,
+    `* DATOS DE ENVÍO NACIONAL: *`,
     `• *Nombre:* ${datosCliente.nombre}`,
+    `• *Identificación:* ${datosCliente.identificacion}`,
     `• *Destino:* ${datosCliente.ciudad}, ${datosCliente.departamento}`,
     `• *Dirección:* ${datosCliente.direccion}`,
     `• *Método de pago:* ${datosCliente.metodoPago}`,

@@ -1,20 +1,22 @@
 :root {
-  /* Colores de fondo (Estilo limpio y luminoso) */
-  --bg-main: #f8fafc;
+  /* Colores de fondo (Mantiene el catálogo limpio con un toque frío) */
+  --bg-main: #f7f8fc;
   --bg-card: #ffffff;
   
   /* Tipografía */
-  --text-primary: #0f172a;
-  --text-secondary: #64748b;
+  --text-primary: #140a24;        /* Morado casi negro para textos principales */
+  --text-secondary: #5b526b;      /* Gris violáceo suave para especificaciones */
   
-  /* TU ESENCIA: Cambia estos dos colores por los de tu marca */
-  --brand-primary: #2563eb;       /* Color principal (botones, acentos) */
-  --brand-primary-hover: #1d4ed8; /* Color al pasar el mouse */
-  --accent-whatsapp: #16a34a;     /* Verde para el cierre final */
+  /* IDENTIDAD NEBULA (Extraída de tu logo) */
+  --brand-primary: #38145c;       /* Morado profundo del logo (botones, filtros activos) */
+  --brand-primary-hover: #4e1d80; /* Morado más vibrante al pasar el mouse */
+  --brand-accent: #a3cef1;        /* Azul hielo de las ilustraciones del logo */
+  --brand-dark: #070709;          /* Negro profundo exterior */
+  --accent-whatsapp: #16a34a;     /* Verde WhatsApp para el cierre final */
   
   /* Bordes y Sombras */
-  --border-color: #e2e8f0;
+  --border-color: #e4dff0;        /* Borde sutil con matiz lavanda */
   --radius-md: 12px;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-sm: 0 1px 3px rgba(56, 20, 92, 0.08);
+  --shadow-md: 0 10px 20px -3px rgba(56, 20, 92, 0.14);
 }
