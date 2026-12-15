@@ -13,6 +13,26 @@
 </head>
 <body>
 
+  <!-- Modal de Verificación de Edad (+18) -->
+<div id="age-gate-overlay" class="age-gate-overlay hidden">
+  <div class="age-gate-modal" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
+    <div class="age-gate-badge">18+</div>
+    <h2 id="age-gate-title">Verificación de Edad</h2>
+    <p>
+      Este sitio web contiene un catálogo de dispositivos de vapeo y productos asociados. 
+      De acuerdo con la ley colombiana, su venta está estrictamente prohibida a menores de edad.
+    </p>
+    <p class="age-gate-question"><strong>¿Confirmas que tienes 18 años o más?</strong></p>
+    <div class="age-gate-actions">
+      <button id="btn-age-yes" class="btn-age-confirm">Sí, soy mayor de 18 años</button>
+      <button id="btn-age-no" class="btn-age-deny">No, soy menor de edad</button>
+    </div>
+    <small class="age-gate-legal">
+      Advertencia: El consumo de productos con nicotina es perjudicial para la salud y genera dependencia.
+    </small>
+  </div>
+</div>
+
   <!-- 1. BARRA DE NAVEGACIÓN SUPERIOR -->
   <header class="navbar">
     <div class="container navbar-content">
@@ -56,10 +76,7 @@
 
     <!-- Barra de filtros por categoría -->
     <div id="filtros-categorias" class="filter-bar">
-      <button class="filter-btn active" data-categoria="todos">Todos</button>
-      <button class="filter-btn" data-categoria="pods">Pods y Equipos</button>
-      <button class="filter-btn" data-categoria="liquidos">Líquidos</button>
-      <button class="filter-btn" data-categoria="accesorios">Accesorios</button>
+      
     </div>
 
     <!-- Grilla donde JS inyectará las tarjetas de productos -->
@@ -85,6 +102,7 @@
 
     <!-- PASO 2: FORMULARIO DE ENVÍO NACIONAL (Oculto inicialmente) -->
     <form id="checkout-form" class="cart-body hidden">
+
       <button type="button" id="btn-volver-carrito" class="back-link">
         &larr; Volver a los productos
       </button>
@@ -154,6 +172,17 @@
         Continuar al envío
       </button>
 
+      <div class="privacy-consent">
+  <label class="checkbox-label">
+    <input type="checkbox" id="acepto-datos" required />
+    <span>
+      Autorizo el tratamiento de mis datos personales (nombre, identificación y dirección) 
+      únicamente para gestionar y despachar mi pedido, conforme a la 
+      <a href="#" id="btn-abrir-privacidad">Política de Tratamiento de Datos</a>.
+    </span>
+  </label>
+</div>
+
       <!-- Botón final del Paso 2 que dispara WhatsApp -->
       <button type="submit" form="checkout-form" id="btn-enviar-whatsapp" class="btn-whatsapp full-width hidden">
         Confirmar pedido por WhatsApp
@@ -176,12 +205,7 @@
       <!-- Columna 2: Categorías -->
       <div class="footer-col">
         <h4>Catálogo</h4>
-        <ul class="footer-links">
-          <li><a href="#catalogo-grid" data-footer-cat="pods">Pods y Equipos</a></li>
-          <li><a href="#catalogo-grid" data-footer-cat="liquidos">Líquidos</a></li>
-          <li><a href="#catalogo-grid" data-footer-cat="accesorios">Accesorios</a></li>
-          <li><a href="#catalogo-grid" data-footer-cat="todos">Ver todo el inventario</a></li>
-        </ul>
+        <ul id="footer-categorias" class="footer-links"></ul>
       </div>
 
       <!-- Columna 3: Envíos y Pagos -->
@@ -206,5 +230,25 @@
 
   <!-- Punto de entrada de nuestra lógica (type="module" es obligatorio) -->
   <script type="module" src="js/app.js"></script>
+
+  <!-- Modal de Política de Tratamiento de Datos Personales -->
+<div id="privacy-modal-overlay" class="age-gate-overlay hidden">
+  <div class="age-gate-modal privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <h2 id="privacy-modal-title">Política de Tratamiento de Datos</h2>
+    <div class="privacy-content">
+      <p>
+        En cumplimiento de la <strong>Ley 1581 de 2012</strong> y el Decreto 1377 de 2013 de Colombia, 
+        <strong>Nebula</strong> informa sobre el tratamiento de los datos suministrados en este formulario:
+      </p>
+      <ul>
+        <li><strong>Finalidad:</strong> Los datos solicitados (nombre, número de identificación, ciudad y dirección) se utilizan exclusivamente para verificar la mayoría de edad, facturar y coordinar la entrega de tu pedido.</li>
+        <li><strong>Almacenamiento:</strong> Esta página web <strong>no almacena</strong> tus datos personales en bases de datos ni servidores externos; la información se transmite directamente a nuestro canal oficial de WhatsApp para gestionar tu compra.</li>
+        <li><strong>Derechos del titular:</strong> Como titular puedes conocer, actualizar, rectificar o solicitar la supresión de tus datos en cualquier momento escribiéndonos a nuestro canal de atención por WhatsApp.</li>
+      </ul>
+    </div>
+    <button id="btn-cerrar-privacidad" class="btn-age-confirm" style="width: 100%;">Entendido</button>
+  </div>
+</div>
+
 </body>
 </html>

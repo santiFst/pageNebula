@@ -769,3 +769,168 @@ body {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* =========================================
+   VERIFICACIÓN DE EDAD (AGE GATE +18)
+   ========================================= */
+.age-gate-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 7, 28, 0.88);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 9999;
+}
+
+.age-gate-overlay.hidden {
+  display: none;
+}
+
+.age-gate-modal {
+  background-color: #ffffff;
+  color: var(--text-primary, #1f1630);
+  max-width: 440px;
+  width: 100%;
+  border-radius: 16px;
+  padding: 2rem 1.75rem;
+  text-align: center;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+  border: 2px solid var(--brand-primary, #38145c);
+}
+
+.age-gate-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--brand-primary, #38145c);
+  color: var(--brand-accent, #a3cef1);
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.age-gate-modal h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.4rem;
+  color: var(--brand-primary, #38145c);
+}
+
+.age-gate-modal p {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #4b5563;
+  margin-bottom: 1rem;
+}
+
+.age-gate-question {
+  color: #111827 !important;
+  font-size: 1rem !important;
+}
+
+.age-gate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 1.25rem 0;
+}
+
+.btn-age-confirm {
+  background-color: var(--brand-primary, #38145c);
+  color: #ffffff;
+  border: none;
+  padding: 0.85rem 1.2rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-age-confirm:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.btn-age-deny {
+  background-color: #f3f4f6;
+  color: #4b5563;
+  border: 1px solid #d1d5db;
+  padding: 0.75rem 1.2rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.btn-age-deny:hover {
+  background-color: #e5e7eb;
+  color: #111827;
+}
+
+.age-gate-legal {
+  display: block;
+  font-size: 0.74rem;
+  color: #6b7280;
+  line-height: 1.35;
+}
+
+/* =========================================
+   CONSENTIMIENTO Y POLÍTICA DE DATOS
+   ========================================= */
+.privacy-consent {
+  margin: 0.75rem 0 1rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary, #4b5563);
+  line-height: 1.4;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  margin-top: 0.2rem;
+  accent-color: var(--brand-primary, #38145c);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.checkbox-label a {
+  color: var(--brand-primary, #38145c);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.privacy-modal {
+  text-align: left;
+  max-width: 500px;
+}
+
+.privacy-content {
+  max-height: 55vh;
+  overflow-y: auto;
+  margin-bottom: 1.25rem;
+  padding-right: 0.35rem;
+  font-size: 0.86rem;
+  color: #374151;
+}
+
+.privacy-content ul {
+  padding-left: 1.15rem;
+  margin: 0.5rem 0;
+}
+
+.privacy-content li {
+  margin-bottom: 0.6rem;
+}

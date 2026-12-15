@@ -1,5 +1,5 @@
 import { ubicacionesColombia } from './data/colombia.js';
-import { productos } from './data/productos.js';
+import { cargarProductosDesdeSheets } from './data/productos.js';
 import { formatearMoneda } from './utils/formatters.js';
 import {
   obtenerCarrito,
@@ -12,7 +12,6 @@ import { enviarPedidoWhatsApp } from './whatsapp.js';
 
 // Referencias a elementos del DOM
 const catalogoGrid = document.getElementById('catalogo-grid');
-const botonesFiltro = document.querySelectorAll('.filter-btn');
 const selectDepartamento = document.getElementById('cliente-departamento');
 const selectCiudad = document.getElementById('cliente-ciudad');
 const inputBusqueda = document.getElementById('input-busqueda');
@@ -35,6 +34,8 @@ const btnEnviarWhatsapp = document.getElementById('btn-enviar-whatsapp');
 const cartItemsContainer = document.getElementById('cart-items');
 const contadorCarrito = document.getElementById('contador-carrito');
 const cartTotalPrecio = document.getElementById('cart-total-precio');
+
+let productos = []; // Almacena los productos cargados desde Google Apps Script
 
 /**
  * Alterna entre la vista de productos (paso 1) y el formulario de envío (paso 2)
@@ -62,7 +63,7 @@ function mostrarPasoCheckout(mostrarFormulario) {
  */
 function toggleCarrito(abrir) {
   if (abrir) {
-    mostrarPasoCheckout(false); // Siempre abre en la vista de productos
+    mostrarPasoCheckout(false);
     cartDrawer.classList.add('open');
     cartOverlay.classList.remove('hidden');
   } else {
@@ -81,7 +82,6 @@ function actualizarInterfazCarrito() {
   contadorCarrito.textContent = totalUnidades;
   cartTotalPrecio.textContent = formatearMoneda(totalPrecio);
 
-  // Deshabilitar botón de continuar si el carrito está vacío
   btnContinuarPedido.disabled = items.length === 0;
   btnContinuarPedido.style.opacity = items.length === 0 ? '0.5' : '1';
 
@@ -91,7 +91,7 @@ function actualizarInterfazCarrito() {
   }
 
   cartItemsContainer.innerHTML = items.map(item => {
-    const limiteStock = item.maxStock ?? 99;
+    const limiteStock = Number(item.maxStock) > 0 ? Number(item.maxStock) : 99;
     const alcanzoMaximo = item.cantidad >= limiteStock;
 
     return `
@@ -119,6 +119,38 @@ function actualizarInterfazCarrito() {
 }
 
 /**
+ * Genera los botones de categorías y enlaces del footer dinámicamente
+ */
+function generarBotonesCategorias(listaProductos) {
+  const contenedorFiltros = document.getElementById('filtros-categorias');
+  const contenedorFooter = document.getElementById('footer-categorias');
+
+  const categoriasUnicas = [
+    ...new Set(listaProductos.map(p => p.categoria).filter(Boolean))
+  ];
+
+  if (contenedorFiltros) {
+    contenedorFiltros.innerHTML = [
+      `<button class="filter-btn active" data-categoria="todos">Todos</button>`,
+      ...categoriasUnicas.map(cat => {
+        const etiqueta = cat.charAt(0).toUpperCase() + cat.slice(1);
+        return `<button class="filter-btn" data-categoria="${cat}">${etiqueta}</button>`;
+      })
+    ].join('');
+  }
+
+  if (contenedorFooter) {
+    contenedorFooter.innerHTML = [
+      ...categoriasUnicas.map(cat => {
+        const etiqueta = cat.charAt(0).toUpperCase() + cat.slice(1);
+        return `<li><a href="#catalogo-grid" data-footer-cat="${cat}">${etiqueta}</a></li>`;
+      }),
+      `<li><a href="#catalogo-grid" data-footer-cat="todos">Ver todo el inventario</a></li>`
+    ].join('');
+  }
+}
+
+/**
  * Renderiza una lista de productos dentro de la grilla HTML
  */
 function renderizarCatalogo(listaProductos) {
@@ -129,20 +161,27 @@ function renderizarCatalogo(listaProductos) {
 
   catalogoGrid.innerHTML = listaProductos.map(producto => {
     const tieneSabores = Array.isArray(producto.sabores) && producto.sabores.length > 0;
-    
-    // Calculamos si hay al menos 1 unidad disponible en total
+
     const stockTotal = tieneSabores
-      ? producto.sabores.reduce((acc, s) => acc + s.stock, 0)
-      : (producto.stock ?? 0);
+      ? producto.sabores.reduce((acc, s) => acc + Number(s.stock), 0)
+      : Number(producto.stock ?? 0);
 
     const hayStock = stockTotal > 0;
 
-    // Generamos el selector de sabores si aplica
+    // Selecciona automáticamente el primer sabor con unidades disponibles
+    const primerSaborDisponible = tieneSabores
+      ? producto.sabores.findIndex(s => Number(s.stock) > 0)
+      : -1;
+
     const selectorSaboresHTML = tieneSabores ? `
       <select class="flavor-select" data-id="${producto.id}" ${!hayStock ? 'disabled' : ''}>
-        ${producto.sabores.map(s => `
-          <option value="${s.nombre}" data-stock="${s.stock}" ${s.stock === 0 ? 'disabled' : ''}>
-            ${s.nombre} ${s.stock === 0 ? '(Agotado)' : `(${s.stock} disp.)`}
+        ${producto.sabores.map((s, idx) => `
+          <option 
+            value="${s.nombre}" 
+            data-stock="${s.stock}" 
+            ${Number(s.stock) === 0 ? 'disabled' : ''}${idx === primerSaborDisponible ? 'selected' : ''}
+          >
+            ${s.nombre}${Number(s.stock) === 0 ? '(Agotado)' : `(${s.stock} disp.)`}
           </option>
         `).join('')}
       </select>
@@ -150,10 +189,9 @@ function renderizarCatalogo(listaProductos) {
 
     return `
       <div class="product-item-wrapper">
-        <!-- Cantidad preliminar encima de la tarjeta -->
         <div class="product-top-stock ${hayStock ? '' : 'out'}">
           <span>Stock preliminar:</span>
-          <strong>${hayStock ? `${stockTotal} ${stockTotal === 1 ? 'unidad' : 'unidades'}` : 'Agotado (0)'}</strong>
+          <strong>${hayStock ? `${stockTotal}${stockTotal === 1 ? 'unidad' : 'unidades'}` : 'Agotado (0)'}</strong>
         </div>
 
         <article class="product-card">
@@ -187,27 +225,34 @@ function renderizarCatalogo(listaProductos) {
 }
 
 /**
- * Configura los eventos de clic para filtrar por categoría
+ * Configura los eventos de clic para filtrar por categoría (delegación)
  */
 function inicializarFiltros() {
-  botonesFiltro.forEach(boton => {
-    boton.addEventListener('click', (e) => {
-      botonesFiltro.forEach(btn => btn.classList.remove('active'));
-      e.target.classList.add('active');
+  const contenedorFiltros = document.getElementById('filtros-categorias');
+  if (!contenedorFiltros) return;
 
-      const categoriaSeleccionada = e.target.dataset.categoria;
-      
-      if (categoriaSeleccionada === 'todos') {
-        renderizarCatalogo(productos);
-      } else {
-        const filtrados = productos.filter(
-          item => item.categoria.toLowerCase() === categoriaSeleccionada.toLowerCase()
-        );
-        renderizarCatalogo(filtrados);
-      }
+  contenedorFiltros.addEventListener('click', (e) => {
+    const boton = e.target.closest('.filter-btn');
+    if (!boton) return;
+
+    contenedorFiltros.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.remove('active');
     });
+    boton.classList.add('active');
+
+    const categoriaSeleccionada = boton.dataset.categoria.toLowerCase();
+
+    if (categoriaSeleccionada === 'todos') {
+      renderizarCatalogo(productos);
+    } else {
+      const filtrados = productos.filter(
+        p => p.categoria.toLowerCase() === categoriaSeleccionada
+      );
+      renderizarCatalogo(filtrados);
+    }
   });
 }
+
 /**
  * Configura todos los listeners de interacción
  */
@@ -226,9 +271,15 @@ function inicializarEventos() {
 
   btnVolverCarrito.addEventListener('click', () => mostrarPasoCheckout(false));
 
-  // 3. Envío del formulario hacia WhatsApp
+  // 3. Envío del formulario hacia WhatsApp (con verificación de tratamiento de datos)
   checkoutForm.addEventListener('submit', (e) => {
     e.preventDefault();
+
+    const checkDatos = document.getElementById('acepto-datos');
+    if (checkDatos && !checkDatos.checked) {
+      alert('Debes autorizar el tratamiento de datos personales para continuar con el pedido.');
+      return;
+    }
 
     const items = obtenerCarrito();
     const { totalPrecio } = obtenerResumenCarrito();
@@ -262,14 +313,13 @@ function inicializarEventos() {
     if (selectSabor) {
       const saborElegido = selectSabor.value;
       const infoSabor = productoBase.sabores.find(s => s.nombre === saborElegido);
-      if (!infoSabor || infoSabor.stock <= 0) return;
+      if (!infoSabor || Number(infoSabor.stock) <= 0) return;
 
-      // ID compuesto para diferenciar sabores del mismo dispositivo en el carrito
       itemParaCarrito.id = `${productoBase.id}::${saborElegido}`;
       itemParaCarrito.nombre = `${productoBase.nombre} (${saborElegido})`;
-      itemParaCarrito.maxStock = infoSabor.stock;
+      itemParaCarrito.maxStock = Number(infoSabor.stock);
     } else {
-      itemParaCarrito.maxStock = productoBase.stock ?? 99;
+      itemParaCarrito.maxStock = Number(productoBase.stock ?? 99);
     }
 
     agregarAlCarrito(itemParaCarrito);
@@ -277,7 +327,24 @@ function inicializarEventos() {
     toggleCarrito(true);
   });
 
-  // 5. Controles dentro del carrito (+, -, Eliminar) — ¡SOLO UNA VEZ!
+  // 4.1 Actualizar etiqueta superior al cambiar de sabor
+  catalogoGrid.addEventListener('change', (e) => {
+    const selectSabor = e.target.closest('.flavor-select');
+    if (!selectSabor) return;
+
+    const wrapper = selectSabor.closest('.product-item-wrapper');
+    const stockLabel = wrapper ? wrapper.querySelector('.product-top-stock strong') : null;
+    const opcionElegida = selectSabor.options[selectSabor.selectedIndex];
+    const stockSabor = Number(opcionElegida.dataset.stock || 0);
+
+    if (stockLabel) {
+      stockLabel.textContent = stockSabor > 0
+        ? `${stockSabor} ${stockSabor === 1 ? 'unidad' : 'unidades'} (este sabor)`
+        : 'Agotado (0)';
+    }
+  });
+
+  // 5. Controles dentro del carrito (+, -, Eliminar)
   cartItemsContainer.addEventListener('click', (e) => {
     const action = e.target.dataset.action;
     const id = e.target.dataset.id;
@@ -291,22 +358,25 @@ function inicializarEventos() {
   });
 
   // 6. Enlaces rápidos de categoría en el Footer
-  document.querySelectorAll('[data-footer-cat]').forEach(enlace => {
-    enlace.addEventListener('click', () => {
+  const contenedorFooter = document.getElementById('footer-categorias');
+  if (contenedorFooter) {
+    contenedorFooter.addEventListener('click', (e) => {
+      const enlace = e.target.closest('[data-footer-cat]');
+      if (!enlace) return;
+
       const cat = enlace.dataset.footerCat;
       const botonFiltro = document.querySelector(`.filter-btn[data-categoria="${cat}"]`);
       if (botonFiltro) botonFiltro.click();
     });
-  });
+  }
 }
 
 /**
  * Puebla los selectores en cascada de Departamento y Ciudad de Colombia
  */
 function inicializarUbicaciones() {
-  // 1. Llenar los departamentos usando Object.keys()
   const departamentos = Object.keys(ubicacionesColombia);
-  
+
   departamentos.forEach(depto => {
     const option = document.createElement('option');
     option.value = depto;
@@ -314,11 +384,8 @@ function inicializarUbicaciones() {
     selectDepartamento.appendChild(option);
   });
 
-  // 2. Escuchar cuando el usuario cambie de departamento
   selectDepartamento.addEventListener('change', (e) => {
     const deptoSeleccionado = e.target.value;
-
-    // Reiniciar el selector de ciudad
     selectCiudad.innerHTML = '<option value="">Selecciona una ciudad o municipio...</option>';
 
     if (!deptoSeleccionado) {
@@ -326,7 +393,6 @@ function inicializarUbicaciones() {
       return;
     }
 
-    // Habilitar y llenar con las ciudades del departamento elegido
     selectCiudad.disabled = false;
     const ciudades = ubicacionesColombia[deptoSeleccionado] || [];
 
@@ -337,7 +403,6 @@ function inicializarUbicaciones() {
       selectCiudad.appendChild(option);
     });
 
-    // Opción de respaldo por si el cliente está en un municipio no listado
     const optionOtro = document.createElement('option');
     optionOtro.value = 'Otro municipio (ver notas)';
     optionOtro.textContent = 'Otro municipio (indicar en notas)';
@@ -363,17 +428,14 @@ function inicializarBuscador() {
     const terminoRaw = e.target.value.trim();
     const termino = normalizarTexto(terminoRaw);
 
-    // Mostrar u ocultar botón de limpiar (X)
     btnLimpiarBusqueda.classList.toggle('hidden', terminoRaw.length === 0);
 
-    // Si el campo está vacío, cerramos desplegable y mostramos todo el catálogo
     if (termino.length === 0) {
       searchDropdown.classList.add('hidden');
       renderizarCatalogo(productos);
       return;
     }
 
-    // Filtramos por nombre, marca o especificaciones
     const coincidencias = productos.filter(prod => {
       const textoProducto = normalizarTexto(
         `${prod.nombre} ${prod.marca} ${prod.especificaciones}`
@@ -381,10 +443,7 @@ function inicializarBuscador() {
       return textoProducto.includes(termino);
     });
 
-    // Actualizamos también la grilla principal en tiempo real
     renderizarCatalogo(coincidencias);
-
-    // Mostramos la lista desplegable
     searchDropdown.classList.remove('hidden');
 
     if (coincidencias.length === 0) {
@@ -416,7 +475,6 @@ function inicializarBuscador() {
       .join('');
   });
 
-  // Al hacer clic en una opción de la lista desplegable
   searchDropdown.addEventListener('click', (e) => {
     const item = e.target.closest('.search-result-item');
     if (!item) return;
@@ -429,7 +487,6 @@ function inicializarBuscador() {
     }
   });
 
-  // Botón X para limpiar búsqueda
   btnLimpiarBusqueda.addEventListener('click', () => {
     inputBusqueda.value = '';
     btnLimpiarBusqueda.classList.add('hidden');
@@ -438,14 +495,12 @@ function inicializarBuscador() {
     inputBusqueda.focus();
   });
 
-  // Cerrar el desplegable si el usuario hace clic fuera del buscador
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.search-wrapper')) {
       searchDropdown.classList.add('hidden');
     }
   });
 
-  // Reabrir desplegable al volver a hacer foco si hay texto escrito
   inputBusqueda.addEventListener('focus', () => {
     if (inputBusqueda.value.trim().length > 0) {
       searchDropdown.classList.remove('hidden');
@@ -453,12 +508,90 @@ function inicializarBuscador() {
   });
 }
 
+/**
+ * Controla el modal de verificación de mayoría de edad (+18)
+ */
+function inicializarVerificacionEdad() {
+  const overlay = document.getElementById('age-gate-overlay');
+  const btnYes = document.getElementById('btn-age-yes');
+  const btnNo = document.getElementById('btn-age-no');
+
+  if (!overlay || !btnYes || !btnNo) return;
+
+  const verificado = sessionStorage.getItem('nebula_age_verified');
+  if (verificado === 'true') return;
+
+  overlay.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  btnYes.addEventListener('click', () => {
+    sessionStorage.setItem('nebula_age_verified', 'true');
+    overlay.classList.add('hidden');
+    document.body.style.overflow = '';
+  });
+
+  btnNo.addEventListener('click', () => {
+    window.location.href = 'https://www.google.com';
+  });
+}
+
+/**
+ * Controla el bloqueo obligatorio del checkbox de datos y el modal de política legal
+ */
+function inicializarPoliticaDatos() {
+  const modalPrivacidad = document.getElementById('privacy-modal-overlay');
+  const btnAbrirPrivacidad = document.getElementById('btn-abrir-privacidad');
+  const btnCerrarPrivacidad = document.getElementById('btn-cerrar-privacidad');
+  const checkDatos = document.getElementById('acepto-datos');
+
+  // Bloquea el botón de WhatsApp mientras el checkbox no esté marcado
+  if (checkDatos && btnEnviarWhatsapp) {
+    btnEnviarWhatsapp.disabled = !checkDatos.checked;
+    btnEnviarWhatsapp.style.opacity = checkDatos.checked ? '1' : '0.5';
+    btnEnviarWhatsapp.style.cursor = checkDatos.checked ? 'pointer' : 'not-allowed';
+
+    checkDatos.addEventListener('change', () => {
+      btnEnviarWhatsapp.disabled = !checkDatos.checked;
+      btnEnviarWhatsapp.style.opacity = checkDatos.checked ? '1' : '0.5';
+      btnEnviarWhatsapp.style.cursor = checkDatos.checked ? 'pointer' : 'not-allowed';
+    });
+  }
+
+  if (!modalPrivacidad || !btnAbrirPrivacidad || !btnCerrarPrivacidad) return;
+
+  btnAbrirPrivacidad.addEventListener('click', (e) => {
+    e.preventDefault();
+    modalPrivacidad.classList.remove('hidden');
+  });
+
+  btnCerrarPrivacidad.addEventListener('click', () => {
+    modalPrivacidad.classList.add('hidden');
+  });
+
+  modalPrivacidad.addEventListener('click', (e) => {
+    if (e.target === modalPrivacidad) {
+      modalPrivacidad.classList.add('hidden');
+    }
+  });
+}
+
 // Inicialización
-document.addEventListener('DOMContentLoaded', () => {
-  renderizarCatalogo(productos);
-  inicializarFiltros();
-  inicializarEventos();
+document.addEventListener('DOMContentLoaded', async () => {
+  // 0. Modales legales (+18 y Política de Datos)
+  inicializarVerificacionEdad();
+  inicializarPoliticaDatos();
+
+  // 1. Activar UI y eventos de inmediato (sin esperar la red)
   actualizarInterfazCarrito();
-  inicializarUbicaciones();
+  inicializarFiltros();
   inicializarBuscador();
+  inicializarUbicaciones();
+  inicializarEventos();
+
+  // 2. Cargar inventario desde Apps Script y pintar catálogo
+  catalogoGrid.innerHTML = `<p class="empty-msg">Cargando inventario actualizado...</p>`;
+  productos = await cargarProductosDesdeSheets();
+
+  generarBotonesCategorias(productos);
+  renderizarCatalogo(productos);
 });
