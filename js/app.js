@@ -1,3 +1,4 @@
+import { ubicacionesColombia } from './data/colombia.js';
 import { productos } from './data/productos.js';
 import { formatearMoneda } from './utils/formatters.js';
 import {
@@ -7,25 +8,58 @@ import {
   eliminarDelCarrito,
   obtenerResumenCarrito
 } from './cart.js';
+import { enviarPedidoWhatsApp } from './whatsapp.js';
 
 // Referencias a elementos del DOM
 const catalogoGrid = document.getElementById('catalogo-grid');
 const botonesFiltro = document.querySelectorAll('.filter-btn');
+const selectDepartamento = document.getElementById('cliente-departamento');
+const selectCiudad = document.getElementById('cliente-ciudad');
 
-// Referencias del Carrito
+// Referencias del Carrito y Checkout
 const btnAbrirCarrito = document.getElementById('btn-abrir-carrito');
 const btnCerrarCarrito = document.getElementById('btn-cerrar-carrito');
 const cartDrawer = document.getElementById('cart-drawer');
 const cartOverlay = document.getElementById('cart-overlay');
+const cartDrawerTitle = document.getElementById('cart-drawer-title');
+
+const cartStepItems = document.getElementById('cart-step-items');
+const checkoutForm = document.getElementById('checkout-form');
+const btnContinuarPedido = document.getElementById('btn-continuar-pedido');
+const btnVolverCarrito = document.getElementById('btn-volver-carrito');
+const btnEnviarWhatsapp = document.getElementById('btn-enviar-whatsapp');
+
 const cartItemsContainer = document.getElementById('cart-items');
 const contadorCarrito = document.getElementById('contador-carrito');
 const cartTotalPrecio = document.getElementById('cart-total-precio');
+
+/**
+ * Alterna entre la vista de productos (paso 1) y el formulario de envío (paso 2)
+ */
+function mostrarPasoCheckout(mostrarFormulario) {
+  if (mostrarFormulario) {
+    cartDrawerTitle.textContent = 'Datos de Envío';
+    cartStepItems.classList.add('hidden');
+    btnContinuarPedido.classList.add('hidden');
+
+    checkoutForm.classList.remove('hidden');
+    btnEnviarWhatsapp.classList.remove('hidden');
+  } else {
+    cartDrawerTitle.textContent = 'Tu Pedido';
+    cartStepItems.classList.remove('hidden');
+    btnContinuarPedido.classList.remove('hidden');
+
+    checkoutForm.classList.add('hidden');
+    btnEnviarWhatsapp.classList.add('hidden');
+  }
+}
 
 /**
  * Abre o cierra el panel lateral del carrito
  */
 function toggleCarrito(abrir) {
   if (abrir) {
+    mostrarPasoCheckout(false); // Siempre abre en la vista de productos
     cartDrawer.classList.add('open');
     cartOverlay.classList.remove('hidden');
   } else {
@@ -41,9 +75,12 @@ function actualizarInterfazCarrito() {
   const items = obtenerCarrito();
   const { totalUnidades, totalPrecio } = obtenerResumenCarrito();
 
-  // Actualizar badge superior y total inferior
   contadorCarrito.textContent = totalUnidades;
   cartTotalPrecio.textContent = formatearMoneda(totalPrecio);
+
+  // Deshabilitar botón de continuar si el carrito está vacío
+  btnContinuarPedido.disabled = items.length === 0;
+  btnContinuarPedido.style.opacity = items.length === 0 ? '0.5' : '1';
 
   if (items.length === 0) {
     cartItemsContainer.innerHTML = `<p class="cart-empty">Tu carrito está vacío.<br>Agrega dispositivos del catálogo para comenzar.</p>`;
@@ -125,7 +162,7 @@ function inicializarFiltros() {
 }
 
 /**
- * Configura todos los listeners de interacción (Delegación de eventos)
+ * Configura todos los listeners de interacción
  */
 function inicializarEventos() {
   // Abrir y cerrar carrito
@@ -133,7 +170,35 @@ function inicializarEventos() {
   btnCerrarCarrito.addEventListener('click', () => toggleCarrito(false));
   cartOverlay.addEventListener('click', () => toggleCarrito(false));
 
-  // Agregar producto desde el catálogo (Delegación)
+  // Navegación entre Paso 1 (Carrito) y Paso 2 (Formulario envío)
+  btnContinuarPedido.addEventListener('click', () => {
+    if (obtenerCarrito().length > 0) {
+      mostrarPasoCheckout(true);
+    }
+  });
+
+  btnVolverCarrito.addEventListener('click', () => mostrarPasoCheckout(false));
+
+  // Envío del formulario hacia WhatsApp
+  checkoutForm.addEventListener('submit', (e) => {
+    e.preventDefault(); // Evita que la página se recargue
+
+    const items = obtenerCarrito();
+    const { totalPrecio } = obtenerResumenCarrito();
+
+    const datosCliente = {
+      nombre: document.getElementById('cliente-nombre').value.trim(),
+      departamento: document.getElementById('cliente-departamento').value,
+      ciudad: document.getElementById('cliente-ciudad').value.trim(),
+      direccion: document.getElementById('cliente-direccion').value.trim(),
+      metodoPago: document.getElementById('cliente-pago').value,
+      notas: document.getElementById('cliente-notas').value.trim()
+    };
+
+    enviarPedidoWhatsApp(items, totalPrecio, datosCliente);
+  });
+
+  // Agregar producto desde el catálogo
   catalogoGrid.addEventListener('click', (e) => {
     const btnAgregar = e.target.closest('.btn-add');
     if (!btnAgregar) return;
@@ -144,7 +209,7 @@ function inicializarEventos() {
     if (productoEncontrado) {
       agregarAlCarrito(productoEncontrado);
       actualizarInterfazCarrito();
-      toggleCarrito(true); // Abre el carrito automáticamente para dar feedback inmediato
+      toggleCarrito(true);
     }
   });
 
@@ -162,10 +227,56 @@ function inicializarEventos() {
   });
 }
 
+/**
+ * Puebla los selectores en cascada de Departamento y Ciudad de Colombia
+ */
+function inicializarUbicaciones() {
+  // 1. Llenar los departamentos usando Object.keys()
+  const departamentos = Object.keys(ubicacionesColombia);
+  
+  departamentos.forEach(depto => {
+    const option = document.createElement('option');
+    option.value = depto;
+    option.textContent = depto;
+    selectDepartamento.appendChild(option);
+  });
+
+  // 2. Escuchar cuando el usuario cambie de departamento
+  selectDepartamento.addEventListener('change', (e) => {
+    const deptoSeleccionado = e.target.value;
+
+    // Reiniciar el selector de ciudad
+    selectCiudad.innerHTML = '<option value="">Selecciona una ciudad o municipio...</option>';
+
+    if (!deptoSeleccionado) {
+      selectCiudad.disabled = true;
+      return;
+    }
+
+    // Habilitar y llenar con las ciudades del departamento elegido
+    selectCiudad.disabled = false;
+    const ciudades = ubicacionesColombia[deptoSeleccionado] || [];
+
+    ciudades.forEach(ciudad => {
+      const option = document.createElement('option');
+      option.value = ciudad;
+      option.textContent = ciudad;
+      selectCiudad.appendChild(option);
+    });
+
+    // Opción de respaldo por si el cliente está en un municipio no listado
+    const optionOtro = document.createElement('option');
+    optionOtro.value = 'Otro municipio (ver notas)';
+    optionOtro.textContent = 'Otro municipio (indicar en notas)';
+    selectCiudad.appendChild(optionOtro);
+  });
+}
+
 // Inicialización
 document.addEventListener('DOMContentLoaded', () => {
   renderizarCatalogo(productos);
   inicializarFiltros();
   inicializarEventos();
-  actualizarInterfazCarrito(); // Restaura visualmente si había algo en localStorage
+  actualizarInterfazCarrito();
+  inicializarUbicaciones();
 });

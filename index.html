@@ -47,27 +47,85 @@
       <!-- Aquí se renderizarán los productos desde productos.js -->
     </section>
   </main>
-
-  <!-- 4. CARRITO LATERAL (Drawer oculto por defecto) -->
+  
+  <!-- 4. CARRITO LATERAL (Drawer con 2 pasos: Resumen y Envío) -->
   <div id="cart-overlay" class="overlay hidden"></div>
   <aside id="cart-drawer" class="cart-drawer">
     <div class="cart-header">
-      <h2>Tu Pedido</h2>
-      <button id="btn-cerrar-carrito" class="close-btn">&times;</button>
+      <h2 id="cart-drawer-title">Tu Pedido</h2>
+      <button id="btn-cerrar-carrito" class="close-btn" aria-label="Cerrar carrito">&times;</button>
     </div>
 
-    <div id="cart-items" class="cart-body">
-      <!-- Aquí se listarán los productos agregados -->
+    <!-- PASO 1: LISTA DE PRODUCTOS -->
+    <div id="cart-step-items" class="cart-body">
+      <div id="cart-items">
+        <!-- Aquí se listarán los productos agregados -->
+      </div>
     </div>
 
+    <!-- PASO 2: FORMULARIO DE ENVÍO NACIONAL (Oculto inicialmente) -->
+    <form id="checkout-form" class="cart-body hidden">
+      <button type="button" id="btn-volver-carrito" class="back-link">
+        &larr; Volver a los productos
+      </button>
+
+      <div class="form-group">
+        <label for="cliente-nombre">Nombre completo *</label>
+        <input type="text" id="cliente-nombre" required placeholder="Ej. Camilo Andrés Rodríguez">
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-departamento">Departamento *</label>
+        <select id="cliente-departamento" required>
+          <option value="">Selecciona un departamento...</option>
+          <!-- JS cargará aquí los 32 departamentos + Bogotá D.C. -->
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-ciudad">Ciudad o Municipio *</label>
+        <select id="cliente-ciudad" required disabled>
+          <option value="">Primero elige un departamento...</option>
+          <!-- JS cargará aquí los municipios según el departamento elegido -->
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-direccion">Dirección y Barrio *</label>
+        <input type="text" id="cliente-direccion" required placeholder="Ej. Cra 33 # 40-15, Barrio Centro">
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-pago">Método de pago preferido *</label>
+        <select id="cliente-pago" required>
+          <option value="Transferencia (Bancolombia / Nequi / Daviplata)">Transferencia (Bancolombia / Nequi / Daviplata)</option>
+          <option value="Pago Contraentrega (Sujeto a cobertura)">Pago Contraentrega (Sujeto a cobertura)</option>
+          <option value="Link de pago / Tarjeta">Link de pago / Tarjeta</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-notas">Notas adicionales (Opcional)</label>
+        <textarea id="cliente-notas" rows="2" placeholder="Ej. Portería, color alternativo, horario de entrega..."></textarea>
+      </div>
+    </form>
+
+    <!-- PIE DEL CARRITO -->
     <div class="cart-footer">
       <div class="cart-total">
         <span>Total estimado:</span>
         <strong id="cart-total-precio">$ 0</strong>
       </div>
-      <!-- En la siguiente fase agregaremos aquí el formulario de envío nacional -->
+      <p class="shipping-note">El costo de envío nacional se confirma según destino.</p>
+
+      <!-- Botón para pasar del Paso 1 al Paso 2 -->
       <button id="btn-continuar-pedido" class="btn-primary full-width">
         Continuar al envío
+      </button>
+
+      <!-- Botón final del Paso 2 que dispara WhatsApp -->
+      <button type="submit" form="checkout-form" id="btn-enviar-whatsapp" class="btn-whatsapp full-width hidden">
+        Confirmar pedido por WhatsApp
       </button>
     </div>
   </aside>
