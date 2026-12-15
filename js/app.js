@@ -168,12 +168,12 @@ function inicializarFiltros() {
  * Configura todos los listeners de interacción
  */
 function inicializarEventos() {
-  // Abrir y cerrar carrito
+  // 1. Abrir y cerrar carrito
   btnAbrirCarrito.addEventListener('click', () => toggleCarrito(true));
   btnCerrarCarrito.addEventListener('click', () => toggleCarrito(false));
   cartOverlay.addEventListener('click', () => toggleCarrito(false));
 
-  // Navegación entre Paso 1 (Carrito) y Paso 2 (Formulario envío)
+  // 2. Navegación entre Paso 1 (Carrito) y Paso 2 (Formulario envío)
   btnContinuarPedido.addEventListener('click', () => {
     if (obtenerCarrito().length > 0) {
       mostrarPasoCheckout(true);
@@ -182,7 +182,7 @@ function inicializarEventos() {
 
   btnVolverCarrito.addEventListener('click', () => mostrarPasoCheckout(false));
 
-  // Envío del formulario hacia WhatsApp
+  // 3. Envío del formulario hacia WhatsApp
   checkoutForm.addEventListener('submit', (e) => {
     e.preventDefault(); // Evita que la página se recargue
 
@@ -201,7 +201,7 @@ function inicializarEventos() {
     enviarPedidoWhatsApp(items, totalPrecio, datosCliente);
   });
 
-  // Agregar producto desde el catálogo
+  // 4. Agregar producto desde el catálogo
   catalogoGrid.addEventListener('click', (e) => {
     const btnAgregar = e.target.closest('.btn-add');
     if (!btnAgregar) return;
@@ -215,6 +215,29 @@ function inicializarEventos() {
       toggleCarrito(true);
     }
   });
+
+  // 5. Controles dentro del carrito (+, -, Eliminar)
+  cartItemsContainer.addEventListener('click', (e) => {
+    const action = e.target.dataset.action;
+    const id = e.target.dataset.id;
+    if (!action || !id) return;
+
+    if (action === 'sumar') cambiarCantidad(id, 1);
+    if (action === 'restar') cambiarCantidad(id, -1);
+    if (action === 'eliminar') eliminarDelCarrito(id);
+
+    actualizarInterfazCarrito();
+  });
+
+  // 6. Enlaces rápidos de categoría en el Footer
+  document.querySelectorAll('[data-footer-cat]').forEach(enlace => {
+    enlace.addEventListener('click', () => {
+      const cat = enlace.dataset.footerCat;
+      const botonFiltro = document.querySelector(`.filter-btn[data-categoria="${cat}"]`);
+      if (botonFiltro) botonFiltro.click();
+    });
+  });
+
 
   // Controles dentro del carrito (+, -, Eliminar)
   cartItemsContainer.addEventListener('click', (e) => {
