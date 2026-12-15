@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nebula Vape Store | Dispositivos de Vaporización</title>
+
+  <link rel="icon" type="image/jpeg" href="assets/img/icon.png">
+  
+  <!-- Importamos tus variables primero y luego los estilos generales -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Modal de Verificación de Edad (+18) -->
+<div id="age-gate-overlay" class="age-gate-overlay hidden">
+  <div class="age-gate-modal" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
+    <div class="age-gate-badge">18+</div>
+    <h2 id="age-gate-title">Verificación de Edad</h2>
+    <p>
+      Este sitio web contiene un catálogo de dispositivos de vapeo y productos asociados. 
+      De acuerdo con la ley colombiana, su venta está estrictamente prohibida a menores de edad.
+    </p>
+    <p class="age-gate-question"><strong>¿Confirmas que tienes 18 años o más?</strong></p>
+    <div class="age-gate-actions">
+      <button id="btn-age-yes" class="btn-age-confirm">Sí, soy mayor de 18 años</button>
+      <button id="btn-age-no" class="btn-age-deny">No, soy menor de edad</button>
+    </div>
+    <small class="age-gate-legal">
+      Advertencia: El consumo de productos con nicotina es perjudicial para la salud y genera dependencia.
+    </small>
+  </div>
+</div>
+
+  <!-- 1. BARRA DE NAVEGACIÓN SUPERIOR -->
+  <header class="navbar">
+    <div class="container navbar-content">
+      <a href="#" class="logo"><img src="assets/img/icon.png" alt="Nebula Vape Store" class="logo-img"></a>
+      
+      <!-- Botón para abrir el carrito lateral -->
+      <button id="btn-abrir-carrito" class="cart-trigger" aria-label="Abrir carrito">
+        <span>Carrito</span>
+        <span id="contador-carrito" class="badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. BANNER DE PROPUESTA DE VALOR (Confianza para envíos en Colombia) -->
+  <section class="hero-banner">
+    <div class="container">
+      <h1>Dispositivos de Vaporización de Alta Calidad</h1>
+      <p>Descubre nuestra selección de dispositivos de vaporización premium, diseñados para ofrecer la mejor experiencia de uso.</p>
+    </div>
+  </section>
+
+  <!-- 3. ÁREA PRINCIPAL: BUSCADOR, FILTROS Y CATÁLOGO -->
+  <main class="container main-section">
+    
+    <!-- Barra de búsqueda dinámica con lista desplegable -->
+    <div class="search-wrapper">
+      <div class="search-input-box">
+        <span class="search-icon">🔍</span>
+        <input 
+          type="text" 
+          id="input-busqueda" 
+          placeholder="Buscar dispositivo, marca o especificación (ej. MIJO VAPE, Vuse, 15mil puffs)..."
+          autocomplete="off"
+        >
+        <button type="button" id="btn-limpiar-busqueda" class="clear-search hidden" aria-label="Limpiar búsqueda">&times;</button>
+      </div>
+      
+      <!-- Lista desplegable de resultados en tiempo real -->
+      <div id="search-dropdown" class="search-dropdown hidden"></div>
+    </div>
+
+    <!-- Barra de filtros por categoría -->
+    <div id="filtros-categorias" class="filter-bar">
+      
+    </div>
+
+    <!-- Grilla donde JS inyectará las tarjetas de productos -->
+    <section id="catalogo-grid" class="product-grid">
+      <!-- Aquí se renderizarán los productos desde productos.js -->
+    </section>
+  </main>
+  
+  <!-- 4. CARRITO LATERAL (Drawer con 2 pasos: Resumen y Envío) -->
+  <div id="cart-overlay" class="overlay hidden"></div>
+  <aside id="cart-drawer" class="cart-drawer">
+    <div class="cart-header">
+      <h2 id="cart-drawer-title">Tu Pedido</h2>
+      <button id="btn-cerrar-carrito" class="close-btn" aria-label="Cerrar carrito">&times;</button>
+    </div>
+
+    <!-- PASO 1: LISTA DE PRODUCTOS -->
+    <div id="cart-step-items" class="cart-body">
+      <div id="cart-items">
+        <!-- Aquí se listarán los productos agregados -->
+      </div>
+    </div>
+
+    <!-- PASO 2: FORMULARIO DE ENVÍO NACIONAL (Oculto inicialmente) -->
+    <form id="checkout-form" class="cart-body hidden">
+
+      <button type="button" id="btn-volver-carrito" class="back-link">
+        &larr; Volver a los productos
+      </button>
+
+      <div class="form-group">
+        <label for="cliente-nombre">Nombre completo *</label>
+        <input type="text" id="cliente-nombre" required placeholder="Ej. Camilo Andrés Rodríguez">
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-identificacion">Número de identificación (CC / CE / NIT) *</label>
+        <input 
+          type="text" 
+          id="cliente-identificacion" 
+          inputmode="numeric"
+          required 
+          placeholder="Ej. 1121945678"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-departamento">Departamento *</label>
+        <select id="cliente-departamento" required>
+          <option value="">Selecciona un departamento...</option>
+          <!-- JS cargará aquí los 32 departamentos + Bogotá D.C. -->
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-ciudad">Ciudad o Municipio *</label>
+        <select id="cliente-ciudad" required disabled>
+          <option value="">Primero elige un departamento...</option>
+          <!-- JS cargará aquí los municipios según el departamento elegido -->
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-direccion">Dirección y Barrio *</label>
+        <input type="text" id="cliente-direccion" required placeholder="Ej. Cra 33 # 40-15, Barrio Centro">
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-pago">Método de pago preferido *</label>
+        <select id="cliente-pago" required>
+          <option value="Transferencia (Bancolombia / Nequi / Daviplata)">Transferencia (Bancolombia / Nequi / Daviplata)</option>
+          <option value="Pago Contraentrega (Sujeto a cobertura)">Pago Contraentrega (Sujeto a cobertura)</option>
+          <option value="Link de pago / Tarjeta">Link de pago / Tarjeta</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cliente-notas">Notas adicionales (Opcional)</label>
+        <textarea id="cliente-notas" rows="2" placeholder="Ej. Portería, color alternativo, horario de entrega..."></textarea>
+      </div>
+    </form>
+
+    <!-- PIE DEL CARRITO -->
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span>Total estimado:</span>
+        <strong id="cart-total-precio">$ 0</strong>
+      </div>
+      <p class="shipping-note">El costo de envío nacional se confirma según destino.</p>
+
+      <!-- Botón para pasar del Paso 1 al Paso 2 -->
+      <button id="btn-continuar-pedido" class="btn-primary full-width">
+        Continuar al envío
+      </button>
+
+      <div class="privacy-consent">
+  <label class="checkbox-label">
+    <input type="checkbox" id="acepto-datos" required />
+    <span>
+      Autorizo el tratamiento de mis datos personales (nombre, identificación y dirección) 
+      únicamente para gestionar y despachar mi pedido, conforme a la 
+      <a href="#" id="btn-abrir-privacidad">Política de Tratamiento de Datos</a>.
+    </span>
+  </label>
+</div>
+
+      <!-- Botón final del Paso 2 que dispara WhatsApp -->
+      <button type="submit" form="checkout-form" id="btn-enviar-whatsapp" class="btn-whatsapp full-width hidden">
+        Confirmar pedido por WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <!-- 5. PIE DE PÁGINA (FOOTER) -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      
+      <!-- Columna 1: Marca y Propuesta -->
+      <div class="footer-col">
+        <a href="#" class="logo footer-logo">Nebula Vape Store<span>.</span></a>
+        <p class="footer-desc">
+          Dispositivos de vapeo verificados, accesorios originales y asesoría personalizada con envíos asegurados a todo el país.
+        </p>
+      </div>
+
+      <!-- Columna 2: Categorías -->
+      <div class="footer-col">
+        <h4>Catálogo</h4>
+        <ul id="footer-categorias" class="footer-links"></ul>
+      </div>
+
+      <!-- Columna 3: Envíos y Pagos -->
+      <div class="footer-col">
+        <h4>Envíos y Pagos</h4>
+        <ul class="footer-info-list">
+          <li>🚚 Envíos nacionales (Servientrega, Inter Rapidísimo, Coordinadora)</li>
+          <li>💳 Transferencia Bancolombia, Nequi, Daviplata y Contraentrega</li>
+          <li>🛡️ Garantía directa en todos nuestros equipos</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-content">
+        <p>&copy; 2026 NEBULA. Todos los derechos reservados.</p>
+        <p>Hecho en Colombia</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Punto de entrada de nuestra lógica (type="module" es obligatorio) -->
+  <script type="module" src="js/app.js"></script>
+
+  <!-- Modal de Política de Tratamiento de Datos Personales -->
+<div id="privacy-modal-overlay" class="age-gate-overlay hidden">
+  <div class="age-gate-modal privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <h2 id="privacy-modal-title">Política de Tratamiento de Datos</h2>
+    <div class="privacy-content">
+      <p>
+        En cumplimiento de la <strong>Ley 1581 de 2012</strong> y el Decreto 1377 de 2013 de Colombia, 
+        <strong>Nebula</strong> informa sobre el tratamiento de los datos suministrados en este formulario:
+      </p>
+      <ul>
+        <li><strong>Finalidad:</strong> Los datos solicitados (nombre, número de identificación, ciudad y dirección) se utilizan exclusivamente para verificar la mayoría de edad, facturar y coordinar la entrega de tu pedido.</li>
+        <li><strong>Almacenamiento:</strong> Esta página web <strong>no almacena</strong> tus datos personales en bases de datos ni servidores externos; la información se transmite directamente a nuestro canal oficial de WhatsApp para gestionar tu compra.</li>
+        <li><strong>Derechos del titular:</strong> Como titular puedes conocer, actualizar, rectificar o solicitar la supresión de tus datos en cualquier momento escribiéndonos a nuestro canal de atención por WhatsApp.</li>
+      </ul>
+    </div>
+    <button id="btn-cerrar-privacidad" class="btn-age-confirm" style="width: 100%;">Entendido</button>
+  </div>
+</div>
+
+</body>
+</html>
