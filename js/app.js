@@ -191,7 +191,7 @@ function renderizarCatalogo(listaProductos) {
       <div class="product-item-wrapper">
         <div class="product-top-stock ${hayStock ? '' : 'out'}">
           <span>Stock preliminar:</span>
-          <strong>${hayStock ? `${stockTotal}${stockTotal === 1 ? 'unidad' : 'unidades'}` : 'Agotado (0)'}</strong>
+          <strong>${hayStock ? `${stockTotal}${stockTotal === 1 ? ' unidad' : ' unidades'}` : 'Agotado (0)'}</strong>
         </div>
 
         <article class="product-card">
