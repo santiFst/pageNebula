@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nebula | Tecnología y Dispositivos Electrónicos</title>
+  <title>Nebula Vape Store | Dispositivos de Vaporización</title>
   
   <!-- Importamos tus variables primero y luego los estilos generales -->
   <link rel="stylesheet" href="css/variables.css">
@@ -14,7 +14,7 @@
   <!-- 1. BARRA DE NAVEGACIÓN SUPERIOR -->
   <header class="navbar">
     <div class="container navbar-content">
-      <a href="#" class="logo">NEBULA<span>.</span></a>
+      <a href="#" class="logo"><span>.</span></a>
       
       <!-- Botón para abrir el carrito lateral -->
       <button id="btn-abrir-carrito" class="cart-trigger" aria-label="Abrir carrito">
@@ -32,9 +32,27 @@
     </div>
   </section>
 
-  <!-- 3. ÁREA PRINCIPAL: FILTROS Y CATÁLOGO -->
+  <!-- 3. ÁREA PRINCIPAL: BUSCADOR, FILTROS Y CATÁLOGO -->
   <main class="container main-section">
-    <!-- Barra de filtros por categoría (se generará o manejará dinámicamente) -->
+    
+    <!-- Barra de búsqueda dinámica con lista desplegable -->
+    <div class="search-wrapper">
+      <div class="search-input-box">
+        <span class="search-icon">🔍</span>
+        <input 
+          type="text" 
+          id="input-busqueda" 
+          placeholder="Buscar dispositivo, marca o especificación (ej. iPhone, M2, 128GB)..."
+          autocomplete="off"
+        >
+        <button type="button" id="btn-limpiar-busqueda" class="clear-search hidden" aria-label="Limpiar búsqueda">&times;</button>
+      </div>
+      
+      <!-- Lista desplegable de resultados en tiempo real -->
+      <div id="search-dropdown" class="search-dropdown hidden"></div>
+    </div>
+
+    <!-- Barra de filtros por categoría -->
     <div id="filtros-categorias" class="filter-bar">
       <button class="filter-btn active" data-categoria="todos">Todos</button>
       <button class="filter-btn" data-categoria="celulares">Celulares</button>

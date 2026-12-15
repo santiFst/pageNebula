@@ -15,6 +15,9 @@ const catalogoGrid = document.getElementById('catalogo-grid');
 const botonesFiltro = document.querySelectorAll('.filter-btn');
 const selectDepartamento = document.getElementById('cliente-departamento');
 const selectCiudad = document.getElementById('cliente-ciudad');
+const inputBusqueda = document.getElementById('input-busqueda');
+const btnLimpiarBusqueda = document.getElementById('btn-limpiar-busqueda');
+const searchDropdown = document.getElementById('search-dropdown');
 
 // Referencias del Carrito y Checkout
 const btnAbrirCarrito = document.getElementById('btn-abrir-carrito');
@@ -272,6 +275,110 @@ function inicializarUbicaciones() {
   });
 }
 
+/**
+ * Normaliza cadenas de texto (minúsculas y sin tildes) para búsquedas precisas
+ */
+function normalizarTexto(texto) {
+  return texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+/**
+ * Configura la barra de búsqueda dinámica con lista desplegable en tiempo real
+ */
+function inicializarBuscador() {
+  inputBusqueda.addEventListener('input', (e) => {
+    const terminoRaw = e.target.value.trim();
+    const termino = normalizarTexto(terminoRaw);
+
+    // Mostrar u ocultar botón de limpiar (X)
+    btnLimpiarBusqueda.classList.toggle('hidden', terminoRaw.length === 0);
+
+    // Si el campo está vacío, cerramos desplegable y mostramos todo el catálogo
+    if (termino.length === 0) {
+      searchDropdown.classList.add('hidden');
+      renderizarCatalogo(productos);
+      return;
+    }
+
+    // Filtramos por nombre, marca o especificaciones
+    const coincidencias = productos.filter(prod => {
+      const textoProducto = normalizarTexto(
+        `${prod.nombre} ${prod.marca} ${prod.especificaciones}`
+      );
+      return textoProducto.includes(termino);
+    });
+
+    // Actualizamos también la grilla principal en tiempo real
+    renderizarCatalogo(coincidencias);
+
+    // Mostramos la lista desplegable
+    searchDropdown.classList.remove('hidden');
+
+    if (coincidencias.length === 0) {
+      searchDropdown.innerHTML = `
+        <div class="search-no-results">
+          No se encontraron coincidencias para "<strong>${terminoRaw}</strong>"
+        </div>
+      `;
+      return;
+    }
+
+    searchDropdown.innerHTML = coincidencias
+      .map(
+        prod => `
+        <div class="search-result-item" data-id="${prod.id}">
+          <img src="${prod.imagen}" alt="${prod.nombre}">
+          <div class="search-result-info">
+            <div class="search-result-title">${prod.nombre}</div>
+            <div class="search-result-meta">${prod.marca} • ${prod.estado}</div>
+          </div>
+          <div class="search-result-price">${formatearMoneda(prod.precio)}</div>
+        </div>
+      `
+      )
+      .join('');
+  });
+
+  // Al hacer clic en una opción de la lista desplegable
+  searchDropdown.addEventListener('click', (e) => {
+    const item = e.target.closest('.search-result-item');
+    if (!item) return;
+
+    const productoElegido = productos.find(p => p.id === item.dataset.id);
+    if (productoElegido) {
+      inputBusqueda.value = productoElegido.nombre;
+      searchDropdown.classList.add('hidden');
+      renderizarCatalogo([productoElegido]);
+    }
+  });
+
+  // Botón X para limpiar búsqueda
+  btnLimpiarBusqueda.addEventListener('click', () => {
+    inputBusqueda.value = '';
+    btnLimpiarBusqueda.classList.add('hidden');
+    searchDropdown.classList.add('hidden');
+    renderizarCatalogo(productos);
+    inputBusqueda.focus();
+  });
+
+  // Cerrar el desplegable si el usuario hace clic fuera del buscador
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrapper')) {
+      searchDropdown.classList.add('hidden');
+    }
+  });
+
+  // Reabrir desplegable al volver a hacer foco si hay texto escrito
+  inputBusqueda.addEventListener('focus', () => {
+    if (inputBusqueda.value.trim().length > 0) {
+      searchDropdown.classList.remove('hidden');
+    }
+  });
+}
+
 // Inicialización
 document.addEventListener('DOMContentLoaded', () => {
   renderizarCatalogo(productos);
@@ -279,4 +386,5 @@ document.addEventListener('DOMContentLoaded', () => {
   inicializarEventos();
   actualizarInterfazCarrito();
   inicializarUbicaciones();
+  inicializarBuscador();
 });
