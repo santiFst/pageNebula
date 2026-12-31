@@ -337,21 +337,38 @@ function inicializarEventos() {
     toggleCarrito(true);
   });
 
-  // 4.1 Actualizar etiqueta superior al cambiar de sabor
+  // 4.1 Actualizar etiqueta de stock e imagen de la tarjeta al cambiar de sabor
   catalogoGrid.addEventListener('change', (e) => {
     const selectSabor = e.target.closest('.flavor-select');
     if (!selectSabor) return;
 
     const wrapper = selectSabor.closest('.product-item-wrapper');
+    const card = selectSabor.closest('.product-card');
     const stockLabel = wrapper ? wrapper.querySelector('.product-top-stock strong') : null;
-    const imgTarjeta = wrapper ? wrapper.querySelector('.product-image img') : null;
+    const imgTarjeta = card
+      ? card.querySelector('.product-image img')
+      : (wrapper ? wrapper.querySelector('.product-image img') : null);
+
+    const idProducto = selectSabor.dataset.id;
+    const saborElegido = selectSabor.value;
+    const productoBase = productos.find(p => String(p.id) === String(idProducto));
+    const infoSabor = productoBase?.sabores?.find(s => s.nombre === saborElegido);
     const opcionElegida = selectSabor.options[selectSabor.selectedIndex];
 
-    const stockSabor = Number(opcionElegida.dataset.stock || 0);
+    const stockSabor = infoSabor
+      ? Number(infoSabor.stock)
+      : Number(opcionElegida?.dataset.stock || 0);
+
     if (stockLabel) {
       stockLabel.textContent = stockSabor > 0
         ? `${stockSabor} ${stockSabor === 1 ? 'unidad' : 'unidades'} (este sabor)`
         : 'Agotado (0)';
+    }
+
+    const nuevaImagen = infoSabor?.imagen || opcionElegida?.dataset.imagen || productoBase?.imagen;
+    if (imgTarjeta && nuevaImagen) {
+      imgTarjeta.src = nuevaImagen;
+      imgTarjeta.alt = `${productoBase?.nombre || ''} - ${saborElegido}`.trim();
     }
   });
 
