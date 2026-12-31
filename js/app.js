@@ -173,7 +173,7 @@ function renderizarCatalogo(listaProductos) {
       ? producto.sabores.findIndex(s => Number(s.stock) > 0)
       : -1;
 
-    // Imagen inicial acorde al sabor preseleccionado (o imagen principal si no aplica)
+    // Imagen inicial acorde al sabor que queda seleccionado al cargar la tarjeta
     const saborInicial = tieneSabores
       ? (primerSaborDisponible !== -1 ? producto.sabores[primerSaborDisponible] : producto.sabores[0])
       : null;
@@ -201,7 +201,7 @@ function renderizarCatalogo(listaProductos) {
       <div class="product-item-wrapper">
         <div class="product-top-stock ${hayStock ? '' : 'out'}">
           <span>Stock preliminar:</span>
-          <strong>${hayStock ? `${stockTotal}${stockTotal === 1 ? ' unidad' : ' unidades'}` : 'Agotado (0)'}</strong>
+          <strong>${hayStock ? `${stockTotal} ${stockTotal === 1 ? 'unidad' : 'unidades'}` : 'Agotado (0)'}</strong>
         </div>
 
         <article class="product-card">
@@ -233,7 +233,6 @@ function renderizarCatalogo(listaProductos) {
     `;
   }).join('');
 }
-
 /**
  * Configura los eventos de clic para filtrar por categoría (delegación)
  */
@@ -338,21 +337,38 @@ function inicializarEventos() {
     toggleCarrito(true);
   });
 
-  // 4.1 Actualizar etiqueta superior al cambiar de sabor
+  // 4.1 Actualizar etiqueta de stock e imagen de la tarjeta al cambiar de sabor
   catalogoGrid.addEventListener('change', (e) => {
     const selectSabor = e.target.closest('.flavor-select');
     if (!selectSabor) return;
 
     const wrapper = selectSabor.closest('.product-item-wrapper');
+    const card = selectSabor.closest('.product-card');
     const stockLabel = wrapper ? wrapper.querySelector('.product-top-stock strong') : null;
-    const imgTarjeta = wrapper ? wrapper.querySelector('.product-image img') : null;
+    const imgTarjeta = card
+      ? card.querySelector('.product-image img')
+      : (wrapper ? wrapper.querySelector('.product-image img') : null);
+
+    const idProducto = selectSabor.dataset.id;
+    const saborElegido = selectSabor.value;
+    const productoBase = productos.find(p => String(p.id) === String(idProducto));
+    const infoSabor = productoBase?.sabores?.find(s => s.nombre === saborElegido);
     const opcionElegida = selectSabor.options[selectSabor.selectedIndex];
 
-    const stockSabor = Number(opcionElegida.dataset.stock || 0);
+    const stockSabor = infoSabor
+      ? Number(infoSabor.stock)
+      : Number(opcionElegida?.dataset.stock || 0);
+
     if (stockLabel) {
       stockLabel.textContent = stockSabor > 0
         ? `${stockSabor} ${stockSabor === 1 ? 'unidad' : 'unidades'} (este sabor)`
         : 'Agotado (0)';
+    }
+
+    const nuevaImagen = infoSabor?.imagen || opcionElegida?.dataset.imagen || productoBase?.imagen;
+    if (imgTarjeta && nuevaImagen) {
+      imgTarjeta.src = nuevaImagen;
+      imgTarjeta.alt = `${productoBase?.nombre || ''} - ${saborElegido}`.trim();
     }
   });
 
