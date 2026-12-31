@@ -173,15 +173,25 @@ function renderizarCatalogo(listaProductos) {
       ? producto.sabores.findIndex(s => Number(s.stock) > 0)
       : -1;
 
+    // Imagen inicial acorde al sabor preseleccionado (o imagen principal si no aplica)
+    const saborInicial = tieneSabores
+      ? (primerSaborDisponible !== -1 ? producto.sabores[primerSaborDisponible] : producto.sabores[0])
+      : null;
+    const imagenInicial = (saborInicial && saborInicial.imagen)
+      ? saborInicial.imagen
+      : producto.imagen;
+
     const selectorSaboresHTML = tieneSabores ? `
       <select class="flavor-select" data-id="${producto.id}" ${!hayStock ? 'disabled' : ''}>
         ${producto.sabores.map((s, idx) => `
           <option 
             value="${s.nombre}" 
-            data-stock="${s.stock}" 
-            ${Number(s.stock) === 0 ? 'disabled' : ''}${idx === primerSaborDisponible ? 'selected' : ''}
+            data-stock="${s.stock}"
+            data-imagen="${s.imagen || producto.imagen}"
+            ${Number(s.stock) === 0 ? 'disabled' : ''}
+            ${idx === primerSaborDisponible ? 'selected' : ''}
           >
-            ${s.nombre}${Number(s.stock) === 0 ? '(Agotado)' : `(${s.stock} disp.)`}
+            ${s.nombre} ${Number(s.stock) === 0 ? '(Agotado)' : `(${s.stock} disp.)`}
           </option>
         `).join('')}
       </select>
@@ -200,7 +210,7 @@ function renderizarCatalogo(listaProductos) {
           </div>
 
           <div class="product-image">
-            <img src="${producto.imagen}" alt="${producto.nombre}" loading="lazy">
+            <img src="${imagenInicial}" alt="${producto.nombre}" loading="lazy">
           </div>
           <div class="product-info">
             <span class="product-brand">${producto.marca}</span>
@@ -318,6 +328,7 @@ function inicializarEventos() {
       itemParaCarrito.id = `${productoBase.id}::${saborElegido}`;
       itemParaCarrito.nombre = `${productoBase.nombre} (${saborElegido})`;
       itemParaCarrito.maxStock = Number(infoSabor.stock);
+      itemParaCarrito.imagen = infoSabor.imagen || productoBase.imagen;
     } else {
       itemParaCarrito.maxStock = Number(productoBase.stock ?? 99);
     }
@@ -334,9 +345,10 @@ function inicializarEventos() {
 
     const wrapper = selectSabor.closest('.product-item-wrapper');
     const stockLabel = wrapper ? wrapper.querySelector('.product-top-stock strong') : null;
+    const imgTarjeta = wrapper ? wrapper.querySelector('.product-image img') : null;
     const opcionElegida = selectSabor.options[selectSabor.selectedIndex];
-    const stockSabor = Number(opcionElegida.dataset.stock || 0);
 
+    const stockSabor = Number(opcionElegida.dataset.stock || 0);
     if (stockLabel) {
       stockLabel.textContent = stockSabor > 0
         ? `${stockSabor} ${stockSabor === 1 ? 'unidad' : 'unidades'} (este sabor)`
